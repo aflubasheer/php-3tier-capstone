@@ -8,7 +8,7 @@ pipeline {
         K8S_HOST       = '35.88.180.71'
         K8S_USER       = 'ec2-user'
         HELM_RELEASE   = 'php-3tier'
-        HELM_CHART_DIR = '/home/ec2-user/php-3tier/helm/php-3tier'
+        HELM_CHART_DIR = '/home/ec2-user/php-3tier/php-3tier'
     }
 
     stages {
