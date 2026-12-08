@@ -1,0 +1,19 @@
+replicaCount: 1
+
+image:
+  repository: 788842771374.dkr.ecr.us-west-2.amazonaws.com/php-3tier-capstone
+  tag: "1"
+  pullPolicy: Always
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30080
+
+mysql:
+  image: mysql:8.0
+  database: capstone_db
+  rootPassword: rootpassword
+  user: appuser
+  password: apppassword
+  storageSize: 5Gi
