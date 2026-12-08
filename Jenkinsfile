@@ -30,15 +30,16 @@ pipeline {
 
         stage('Deploy to Kubernetes via Helm') {
             steps {
-                sshagent(credentials: ['k8s-node-key']) {
+                withCredentials([sshUserPrivateKey(credentialsId: 'k8s-node-key', keyFileVariable: 'SSH_KEY_FILE', usernameVariable: 'SSH_USER')]) {
                     sh '''
                         set -e
                         IMAGE_TAG="${BUILD_NUMBER}"
                         ECR_PASS=$(aws ecr get-authorization-token --region "${AWS_REGION}" --query 'authorizationData[0].authorizationToken' --output text | base64 -d | cut -d: -f2)
 
-                        scp -o StrictHostKeyChecking=no -r helm/php-3tier "${K8S_USER}@${K8S_HOST}:/home/ec2-user/php-3tier/"
+                        ssh -i "${SSH_KEY_FILE}" -o StrictHostKeyChecking=no "${SSH_USER}@${K8S_HOST}" "mkdir -p /home/ec2-user/php-3tier"
+                        scp -i "${SSH_KEY_FILE}" -o StrictHostKeyChecking=no -r helm/php-3tier "${SSH_USER}@${K8S_HOST}:/home/ec2-user/php-3tier/"
 
-                        ssh -o StrictHostKeyChecking=no "${K8S_USER}@${K8S_HOST}" "
+                        ssh -i "${SSH_KEY_FILE}" -o StrictHostKeyChecking=no "${SSH_USER}@${K8S_HOST}" "
                             set -e
                             kubectl delete secret ecr-secret --ignore-not-found
                             kubectl create secret docker-registry ecr-secret \\
